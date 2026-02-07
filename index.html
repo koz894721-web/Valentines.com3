@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Store | ✨</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --soft-pink: #ffafcc;
+            --hot-pink: #ff4d6d;
+            --deep-rose: #c9184a;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.85);
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at top right, #ffafcc, #ffc2d1);
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            padding: 35px;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px rgba(255, 77, 109, 0.2);
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            border: 3px solid var(--white);
+            animation: slideUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: scale(0.9) translateY(40px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        h1 { color: var(--deep-rose); font-size: 1.8rem; margin: 0; }
+        .subtitle { font-size: 0.85rem; color: #888; margin-bottom: 25px; }
+
+        /* Plan Selection Cards */
+        .option-card {
+            background: var(--white);
+            padding: 18px;
+            border-radius: 25px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid transparent;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .option-card:hover {
+            border-color: var(--soft-pink);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 77, 109, 0.1);
+        }
+        .card-icon { font-size: 1.8rem; margin-right: 15px; }
+        .card-text { text-align: left; }
+        .card-text b { display: block; color: var(--deep-rose); font-size: 1rem; }
+        .card-text span { font-size: 0.8rem; color: #777; }
+
+        /* Form Styles */
+        .input-group { text-align: left; margin-top: 15px; }
+        label { font-size: 0.75rem; font-weight: bold; color: var(--deep-rose); margin-left: 10px; text-transform: uppercase; }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 14px 20px;
+            margin: 5px 0 10px 0;
+            border: 2px solid transparent;
+            background: var(--white);
+            border-radius: 20px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            font-family: inherit;
+        }
+
+        textarea { height: 80px; resize: none; }
+
+        /* Payment View UI */
+        .qr-box {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 35px;
+            margin-bottom: 20px;
+            border: 1px solid #ffe5ec;
+        }
+        .qr-box img { width: 160px; border-radius: 20px; }
+        .price-tag {
+            background: var(--soft-pink);
+            color: var(--deep-rose);
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .file-upload {
+            background: var(--white);
+            border: 2px dashed var(--soft-pink);
+            border-radius: 20px;
+            padding: 15px;
+            position: relative;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .file-upload p { margin: 0; font-size: 0.8rem; color: var(--hot-pink); }
+        input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+        button {
+            background: linear-gradient(to right, var(--hot-pink), var(--deep-rose));
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 10px 20px rgba(255, 77, 109, 0.3);
+            margin-top: 20px;
+        }
+
+        .hidden { display: none !important; }
+
+        #final-link {
+            background: #fdf2f5;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            word-break: break-all;
+            margin: 15px 0;
+            border: 1px solid var(--soft-pink);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div onclick="handleTaps()" style="cursor: pointer; user-select: none;">
+        <h1>Valentine Store</h1>
+        <p class="subtitle" id="main-subtitle">Select a plan to start ✨</p>
+    </div>
+
+    <div id="step-content">
+        <div id="selection-view">
+            <div class="option-card" onclick="goToStep2(20)">
+                <span class="card-icon">💌</span>
+                <div class="card-text">
+                    <b>Basic Surprise</b>
+                    <span>₹20 - Message Reveal</span>
+                </div>
+            </div>
+            <div class="option-card" onclick="goToStep2(40)">
+                <span class="card-icon">🎁</span>
+                <div class="card-text">
+                    <b>Premium Surprise</b>
+                    <span>₹40 - Message + 3 Gifts</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="custom-view" class="hidden">
+            <div class="input-group">
+                <label>Valentine Message</label>
+                <textarea id="val-msg" placeholder="Write your proposal here..."></textarea>
+            </div>
+
+            <div id="premium-fields" class="hidden">
+                <div class="input-group">
+                    <label>Gift 1: Photo URL</label>
+                    <input type="text" id="gift-img" placeholder="https://image-link.jpg">
+                </div>
+                <div class="input-group">
+                    <label>Gift 2: Music Link</label>
+                    <input type="text" id="gift-music" placeholder="Spotify or YouTube Link">
+                </div>
+                <div class="input-group">
+                    <label>Gift 3: Secret Note</label>
+                    <textarea id="gift-note" placeholder="Note inside the gift box..."></textarea>
+                </div>
+            </div>
+
+            <button onclick="goToStep3()">Next: Payment</button>
+            <p onclick="location.reload()" style="font-size: 11px; color: #888; cursor: pointer; margin-top: 15px;">← Back</p>
+        </div>
+
+        <div id="payment-view" class="hidden">
+            <div class="qr-box">
+                <img id="qr-code" src="">
+                <br>
+                <div class="price-tag" id="price-label"></div>
+            </div>
+
+            <div class="input-group">
+                <label>Transaction ID (UTR)</label>
+                <input type="text" id="utr" placeholder="Enter 12-digit ID" oninput="checkForm()">
+            </div>
+
+            <div class="file-upload">
+                <p id="file-status">📸 Upload Screenshot</p>
+                <input type="file" id="proof" accept="image/*" onchange="checkForm()">
+            </div>
+
+            <button id="genBtn" class="hidden" onclick="generateLink()">Unlock My Magic Link 💖</button>
+        </div>
+
+        <div id="success-view" class="hidden">
+            <span style="font-size: 4rem;">🎉</span>
+            <h2 style="color: var(--deep-rose);">Success!</h2>
+            <div id="final-link"></div>
+            <button onclick="copyLink()">Copy & Share Link 💌</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedAmt = 0;
+    let taps = 0, tapTimer;
+
+    function handleTaps() {
+        taps++; clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => taps = 0, 1000);
+        if (taps === 4) {
+            if (prompt("Master Key:") === "200908") {
+                alert("Admin Logs in Console (F12)");
+                console.table(JSON.parse(localStorage.getItem('v_data') || '[]'));
+            }
+        }
+    }
+
+    function goToStep2(amt) {
+        selectedAmt = amt;
+        document.getElementById('selection-view').classList.add('hidden');
+        document.getElementById('custom-view').classList.remove('hidden');
+        document.getElementById('main-subtitle').innerText = "Customize your surprise ✨";
+
+        // Show/Hide Premium fields
+        if(amt === 40) {
+            document.getElementById('premium-fields').classList.remove('hidden');
+        } else {
+            document.getElementById('premium-fields').classList.add('hidden');
+        }
+    }
+
+    function goToStep3() {
+        if(!document.getElementById('val-msg').value) return alert("Please enter a message!");
+        
+        document.getElementById('custom-view').classList.add('hidden');
+        document.getElementById('payment-view').classList.remove('hidden');
+        document.getElementById('main-subtitle').innerText = "Complete payment to unlock ✨";
+        document.getElementById('price-label').innerText = "Pay ₹" + selectedAmt;
+        
+        const upi = `upi://pay?pa=7629998818@fam&pn=Imtiyachet%20Walling&am=${selectedAmt}&cu=INR`;
+        document.getElementById('qr-code').src = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(upi)}`;
+    }
+
+    function checkForm() {
+        const utr = document.getElementById('utr').value;
+        const file = document.getElementById('proof').files;
+        const btn = document.getElementById('genBtn');
+        const status = document.getElementById('file-status');
+
+        if(file.length > 0) status.innerText = "✅ " + file[0].name;
+        if (utr.length >= 10 && file.length > 0) btn.classList.remove('hidden');
+        else btn.classList.add('hidden');
+    }
+
+    function generateLink() {
+        const utr = document.getElementById('utr').value;
+        const m = btoa(encodeURIComponent(document.getElementById('val-msg').value));
+        const i = btoa(encodeURIComponent(document.getElementById('gift-img').value || ''));
+        const s = btoa(encodeURIComponent(document.getElementById('gift-music').value || ''));
+        const n = btoa(encodeURIComponent(document.getElementById('gift-note').value || ''));
+        
+        // Link encoding all data
+        const link = `${window.location.origin}/valentine?t=${selectedAmt}&m=${m}&i=${i}&s=${s}&n=${n}`;
+        
+        const logs = JSON.parse(localStorage.getItem('v_data') || '[]');
+        logs.push({ utr, amt: selectedAmt, link, time: new Date().toLocaleString() });
+        localStorage.setItem('v_data', JSON.stringify(logs));
+
+        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+
+        document.getElementById('payment-view').classList.add('hidden');
+        document.getElementById('success-view').classList.remove('hidden');
+        document.getElementById('final-link').innerText = link;
+        document.getElementById('main-subtitle').innerText = "Send this to your Valentine! ❤️";
+    }
+
+    function copyLink() {
+        navigator.clipboard.writeText(document.getElementById('final-link').innerText);
+        alert("Link copied! ❤️");
+    }
+</script>
+</body>
+</html>
+
